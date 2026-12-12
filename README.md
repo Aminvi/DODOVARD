@@ -48,3 +48,21 @@ Map attribution: https://www.openstreetmap.org/copyright
 Both pages declare the Dodovard Apple touch icon, favicons and web app manifest. Icons use the existing logo on opaque black; the Android maskable variant keeps the artwork inside the safe area. Relative paths support hosting at the site root or under a subdirectory. The home-screen shortcut opens in the browser, preserving the existing checkout and WhatsApp flow.
 
 After the updated site is live, remove any old blank shortcut, reopen the website in the phone browser and add it to the Home Screen again.
+
+## Checkout wheel
+
+The bank-transfer checkout offers one spin per order. The identical result goes into the payment summary, the saved order and the merchant notification. “Try again” applies to the next order. A customer is identified by the normalized Nigerian order phone number. That number is self-reported. This checkout does not verify SIM ownership. The browser keeps an unfinished basket and its order identifier so a refresh resumes the spin.
+
+The server stores the draw in Turso before showing the result. A second checkout using the same phone is blocked until that order is placed or the Lagos calendar day ends. A placed order has a durable order record. Staff continue to verify bank transfers through the existing process.
+
+In each consecutive group of ten spins, one randomly assigned slot awards the burger. Each group of fifteen has one free-delivery slot. The first available ordinary slot each Monday–Sunday Lagos week awards 50% off. Of the remaining ordinary slots, ₦2,000 off, 10% off and 15% off each have a 30% chance. The two no-discount results each have a 5% chance.
+
+Fixed and percentage savings apply to the meal and add-on subtotal. Buy two paid smash burgers of any menu variety to receive one extra regular smash burger. Pickup has no delivery charge. A free-delivery win waives the fee, while a custom address still requires availability confirmation.
+
+### Enable on Vercel
+
+1. Connect a persistent Turso database to the Vercel project. Set the server environment variables `TURSO_DATABASE_URL` (libsql or HTTPS URL), `TURSO_AUTH_TOKEN` (write access), and `PROMO_CUSTOMER_KEY` (a stable random secret, at least 32 bytes). Use separate databases for preview and production so test spins do not consume customer prizes.
+2. Deploy the updated repository with its `api` and `lib` folders. The first spin creates the `checkout_spin` table. The wheel uses Turso’s SQL-over-HTTP endpoint without new npm dependencies. Keep the customer key stable so returning phone numbers keep the same identifier.
+3. Test a preview order before enabling the promotion on the production domain. A real promo submission saves an order and calls the merchant’s notification service. Without a database connection, the site reports the wheel as unavailable and issues no prize.
+
+Run `node --test tests/*.cjs` with Node 22.13 or newer to check the promotion and the existing checkout. The tests use SQLite in memory and a test mail sender.

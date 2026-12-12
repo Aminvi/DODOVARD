@@ -956,6 +956,7 @@
       .hero-copy{min-height:0;max-width:580px;margin:28px 0}
       @media(max-width:700px){.hero{padding:145px 0 60px}.hero h1{font-size:clamp(64px,15vw,90px)}}
     </style>
+<link rel="stylesheet" href="wheel.css">
 </head>
   <body>
     <header class="nav" id="nav">
@@ -1245,10 +1246,12 @@
           <button class="close" onclick="closeCheckout()">×</button>
         </div>
 
+        <button class="promo-invite" id="promoInvite" type="button">Spin the Dodovard wheel <span aria-hidden="true">↗</span></button>
         <div class="payment-box">
           <div class="payment-kicker">Payment before confirmation</div>
           <div class="payment-total-label" id="amountLabel">Amount to pay</div>
-          <div class="payment-total" id="checkoutTotal">₦0</div><div id="checkoutBreakdown" class="checkout-breakdown" aria-live="polite"></div>
+          <del id="promoOriginal" hidden></del><div class="payment-total" id="checkoutTotal">₦0</div><div id="checkoutBreakdown" class="checkout-breakdown" aria-live="polite"></div>
+          <p id="promoBenefit" hidden></p><button type="button" id="promoAddBurgers" hidden>Add regular smash burgers</button>
           <div class="payment-details">
             <div><span>Bank</span><strong>GT BANK</strong></div>
             <div><span>Account name</span><strong>MORDI CHIWETA OLUWATAMILORE</strong></div>
@@ -1299,6 +1302,27 @@
       </div>
     </div>
 
+    <dialog id="promoWheel" aria-labelledby="wheelTitle">
+      <button type="button" id="wheelClose" aria-label="Close prize wheel">×</button>
+      <div class="wheel-copy">
+        <p class="wheel-kicker">DODOVARD <span>/</span> CHECKOUT PROMO</p>
+        <h2 id="wheelTitle">Congratulations!</h2>
+        <p id="wheelIntro">You’ve unlocked a spin. See what’s on the menu for this order.</p>
+      </div>
+      <div class="wheel-stage" aria-hidden="true">
+        <div class="wheel-pointer"></div>
+        <div class="wheel-rim"><div class="wheel-disc" id="wheelDisc"></div></div>
+        <div class="wheel-hub"><img src="icons/icon-192.png" alt=""></div>
+      </div>
+      <div class="wheel-controls">
+        <label id="wheelPhoneLabel" for="wheelPhone">Order phone number</label>
+        <input id="wheelPhone" type="tel" autocomplete="tel" placeholder="0801 234 5678">
+        <p id="wheelStatus" aria-live="polite" role="status"></p>
+        <button id="wheelSpin" type="button">Spin the wheel <span aria-hidden="true">↗</span></button>
+        <small id="wheelRule">One spin per order. Your prize applies at checkout.</small>
+      </div>
+    </dialog>
+
     <dialog id="deliveryCalendar" aria-labelledby="deliveryCalendarTitle" aria-describedby="calendarNote">
       <div class="calendar-top"><h3 id="deliveryCalendarTitle">Choose delivery date</h3><button type="button" aria-label="Close delivery calendar" onclick="document.getElementById('deliveryCalendar').close()">×</button></div>
       <div class="calendar-navigation"><button type="button" id="previousDeliveryMonth" aria-label="Previous month" onclick="changeDeliveryMonth(-1)">←</button><h4 id="deliveryMonthLabel" aria-live="polite"></h4><button type="button" aria-label="Next month" onclick="changeDeliveryMonth(1)">→</button></div>
@@ -1325,6 +1349,8 @@
         <button class="primary" id="optionAdd" type="submit">Add to order</button>
       </form>
     </dialog>
+    <script src="menu.js"></script>
+    <script src="promo-pricing.js"></script>
     <script src="order-config.js?v=schedule-430-1"></script>
     <script>
       function saucePhoto(n) {
@@ -1375,66 +1401,7 @@
         if(n === 'Grilled Turkey') return 'dodovard_food_images/menu/grilled-turkey-v2.png';
         return '';
       }
-      const items = [
-        {"n": "Chicken Stuffed Plantain Boat", "p": 11500, "c": "boats"},
-        {"n": "Gizzard Stuffed Plantain Boat", "p": 12800, "c": "boats"},
-        {"n": "Regular Smash Plantain Burger", "p": 7500, "c": "burgers"},
-        {"n": "Smash Plantain Double Cheeseburger", "p": 13800, "c": "burgers"},
-        {"n": "Double Decker Smash Plantain Burger", "p": 14500, "c": "burgers"},
-        {"n": "Loaded Plantain Fries", "p": 15500, "c": "loaded"},
-
-        {"n": "Regular Plantain Pancakes — 3 pieces + syrup", "p": 6900, "c": "pancakes"},
-        {"n": "Regular Plantain Pancakes — 4 pieces + syrup", "p": 7900, "c": "pancakes"},
-        {"n": "Regular Plantain Pancakes — 3 pieces + egg/sausage + syrup", "p": 7500, "c": "pancakes"},
-        {"n": "Regular Plantain Pancakes — 4 pieces + egg/sausage + syrup", "p": 8500, "c": "pancakes"},
-        {"n": "Strawberry Plantain Pancakes — 5 pieces with eggs and sausage", "p": 12500, "c": "pancakes"},
-        {"n": "Strawberry Plantain Pancakes — 5 pieces with eggs, sausage and chicken", "p": 16000, "c": "pancakes"},
-        {"n": "Oreos Plantain Pancakes — 5 pieces with eggs and sausage", "p": 13500, "c": "pancakes"},
-        {"n": "Oreos Plantain Pancakes — 5 pieces with eggs, sausage and chicken", "p": 17000, "c": "pancakes"},
-        {"n": "French Fries", "p": 3000, "c": "fries"},
-        {"n": "Large Fries", "p": 4000, "c": "fries"},
-        {"n": "Regular Fries (spicy)", "p": 3500, "c": "fries"},
-        {"n": "Large Fries (spicy)", "p": 4500, "c": "fries"},
-        {"n": "Grilled Chicken", "p": 4500, "c": "sides"},
-        {"n": "Grilled Turkey", "p": 6000, "c": "sides"},
-        {"n": "Scrambled Eggs (2)", "p": 1500, "c": "extras"},
-        {"n": "Sausage (2)", "p": 1500, "c": "extras"},
-        {"n": "Extra Cheese", "p": 1800, "c": "extras"},
-        {"n": "Chi’s Creamy Mayo Sauce (slightly spicy & tangy)", "p": 900, "c": "sauces"},
-        {"n": "FK’s Honey BBQ Sauce (sweet & tangy)", "p": 900, "c": "sauces"},
-        {"n": "Ese’s Pepper Sauce", "p": 1300, "c": "sauces"},
-        {"n": "Stunna’s BBQ Glazing Sauce (sweet & spicy)", "p": 900, "c": "sauces"},
-        {"n": "Maple syrup", "p": 900, "c": "sauces"},
-
-        {"n": "Strawberry syrup", "p": 900, "c": "sauces"},
-        {"n": "Loaded Fries Sauce", "p": 1000, "c": "sauces"},
-
-        {"n": "Ketchup", "p": 800, "c": "sauces"},
-        { n: "7UP Lemon Lime 60cl", p: 450, c: "drinks" },
-        { n: "Pepsi 60cl", p: 450, c: "drinks" },
-        { n: "Sprite 50cl", p: 460, c: "drinks" },
-        { n: "Fanta 60cl", p: 460, c: "drinks" },
-        { n: "Coca Cola 60cl", p: 460, c: "drinks" },
-        { n: "Schweppes Mojito 33cl", p: 600, c: "drinks" },
-        { n: "Schweppes Chapman 33cl", p: 600, c: "drinks" },
-        { n: "Zero Sugar Can Coke 33cl", p: 600, c: "drinks" },
-        { n: "Malta Guinness Can 33cl", p: 700, c: "drinks" },
-        { n: "Maltina Bottle 33cl", p: 700, c: "drinks" },
-        { n: "Amstel Malt 33cl", p: 700, c: "drinks" },
-        { n: "Predator Energy Drink 40cl", p: 600, c: "drinks" },
-        { n: "Fearless Energy Drink 50cl", p: 600, c: "drinks" },
-        {
-          n: "Desperados Flavoured Tequila Beer Can 44cl",
-          p: 1100,
-          c: "drinks",
-        },
-        { n: "5 Alive Pulpy Orange 85cl", p: 1150, c: "drinks" },
-        { n: "Berry Blast 90cl", p: 1150, c: "drinks" },
-        { n: "Chi Exotic Pineapple & Coconut 315ml", p: 750, c: "drinks" },
-        { n: "Citrus Chivita Active 315ml", p: 750, c: "drinks" },
-        { n: "Chi Exotic Pineapple & Coconut 1L", p: 1900, c: "drinks" },
-        { n: "Citrus Chivita Active 1L", p: 1900, c: "drinks" },
-      ];
+      const items = dodovardMenu;
       let cart = [];
       const naira = (n) => "₦" + n.toLocaleString("en-NG");
       let activeCategory = 'all';
@@ -1463,9 +1430,9 @@
         if(meal.c==='drinks') putInCart(meal.n,meal.p,1,meal.c);
         else openOptions(meal);
       }
-      function putInCart(n,p,q,c) {
+      function putInCart(n,p,q,c,recipe={base:n,extras:[]}) {
         const found=cart.find(x=>x.n===n && x.p===p);
-        if(found) found.q+=q; else cart.push({n,p,q,c});renderCart();
+        if(found) found.q+=q; else cart.push({n,p,q,c,recipe});renderCart();
       }
       function openGroup(category) {
         const variants=items.filter(x=>x.c===category);
@@ -1581,7 +1548,7 @@
         const price=selectedMeal.p+extras.reduce((a,x)=>a+x.item.p*x.q,0);
         for(let i=0;i<q;i++) {
           const included=freeSauces(selectedMeal).length?[free[i]?(selectedMeal.c==='pancakes'?'Included syrup: ':'Included sauce: ')+free[i].n+' (₦0)':(selectedMeal.c==='pancakes'?'No syrup (₦0)':'No dipping sauce (₦0)')]:[];
-          putInCart(selectedMeal.n+' — '+[...included,...extraText,...preferences].join('; '),price,1,selectedMeal.c);
+          putInCart(selectedMeal.n+' — '+[...included,...extraText,...preferences].join('; '),price,1,selectedMeal.c,{base:selectedMeal.n,extras:extras.map(x=>({name:x.item.n,qty:x.q}))});
         }
         document.getElementById('itemOptions').close();
       }
@@ -1592,6 +1559,7 @@
       function removeItem(i) {cart.splice(i,1);renderCart();}
 
       function renderCart() {
+        if (typeof rememberPromoCart === "function") rememberPromoCart();
         const box = document.getElementById("cartLines");
         const drawerBox = document.getElementById("drawerCartLines");
         let total = 0,
@@ -1750,6 +1718,7 @@
         refreshDeliveryDate();
         updateCheckoutTotal();
         document.getElementById("checkoutModal").classList.add("show");
+        promoCheckoutOpened();
       }
       function closeCheckout() {
         document.getElementById("checkoutModal").classList.remove("show");
@@ -1772,6 +1741,7 @@
       renderItems();
       renderCart();
     </script>
-    <script src="checkout.js?v=pickup-details-1"></script>
+    <script src="wheel.js"></script>
+    <script src="checkout.js?v=promo-1"></script>
   </body>
 </html>

@@ -52,6 +52,7 @@ function updateCheckoutTotal() {
   byId('deliveryRate').textContent=quote?'L5 · Custom quote. We’ll confirm the delivery fee before payment.':`${delivery.id} · ${naira(delivery.rate)}`;
   byId('paymentReference').closest('.form').querySelector('label[for="paymentReference"]').textContent=quote?'Sender’s name (optional until delivery is quoted)':'Sender’s name';
   byId('submitOrderButton').textContent='Proceed';
+  renderPromoTotal(delivery);
 }
 async function searchAddressMap() {
   const address=byId('customerArea').value.trim();
@@ -113,6 +114,9 @@ async function submitOrder() {
     invalid('Choose an available pickup / delivery date.','deliveryDateTrigger');return;
   }
   if(!delivery.quote&&!sender) {invalid('Enter the sender’s name on your bank transfer.','paymentReference');return;}
+  if(promo.prize || promoConfirmed) {
+    return submitPromoOrder({name,address,date,sender,notes:byId('customerNotes').value.trim(),area:byId('deliveryArea').value,mode:checkoutState.mode,custom:byId('customDelivery').checked,map:checkoutState.mapLocation});
+  }
   const subtotal=cart.reduce((sum,item)=>sum+item.p*item.q,0),total=delivery.quote?null:subtotal+delivery.rate;
   const notes=byId('customerNotes').value.trim();
   const orderLines=cart.map(item=>`${item.q} × ${item.n} — ${naira(item.p*item.q)}`).join('\n');
