@@ -1,6 +1,6 @@
 const {createHash}=require('node:crypto');
 const {productionStore,dates,failure}=require('../lib/promo-store');
-const {verifiedCart,quote,prizes,money,bonus,phoneKey}=require('../promo-pricing');
+const {verifiedCart,quote,prizes,money,bonus}=require('../promo-pricing');
 const config=require('../order-config');
 const menu=require('../menu');
 const text=(value,max=512)=>typeof value==='string'?value.trim().slice(0,max):'';
@@ -42,17 +42,26 @@ function handler(getStore=productionStore,send=notify,clock=()=>new Date()) {
       let data;
       try {data=typeof req.body==='string'?JSON.parse(req.body):req.body;} catch {throw failure(400,'Invalid checkout request.');}
       if (!data || JSON.stringify(data).length>48000) throw failure(400,'Invalid checkout request.');
-      const {action,checkout}=data, phone=phoneKey(data.phone);
-      if(!['spin','place'].includes(action) || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(checkout) || !phone) throw failure(422,'Enter a valid Nigerian order phone number.');
+      const {action,checkout}=data;
+      if(!['status','spin','place'].includes(action)) throw failure(400,'Invalid promotion action.');
+      const store=await getStore(), now=clock(), guest=store.session(req.headers.cookie);
+      if(guest.token) {
+        const secure=req.headers.origin.startsWith('https:')?'; Secure':'';
+        res.setHeader('Set-Cookie','dodo_guest='+guest.token+'; HttpOnly; SameSite=Lax; Path=/; Max-Age=31536000'+secure);
+        if(action!=='status') throw failure(409,'Reopen checkout and allow site cookies to use the wheel.');
+      }
+      if(action==='status') return res.status(200).json(await store.today(guest.id,now));
       let rows;
       try {rows=verifiedCart(data.cart,menu,config.extraPepperPrice);} catch(error) {throw failure(422,error.message);}
-      const store=await getStore(), now=clock();
-      if (action==='spin') return res.status(200).json({prize:await store.spin(checkout,phone,now)});
-      const record=await store.lookup(checkout,phone);
+      if(action==='spin') return res.status(200).json(await store.spin(guest.id,now));
+      const phone=text(data.phone,60);
+      if(phone.replace(/\D/g,'').length<7) throw failure(422,'Please enter your order phone number in checkout.');
+      if(typeof checkout!=='string' || checkout.length!==36) throw failure(400,'Invalid checkout reference.');
+      const record=await store.lookup(checkout,guest.id);
       if (!record || (!record.receipt && record.day!==dates(now).day)) throw failure(410,'Your checkout prize has expired. Reopen checkout before paying.');
       const order=buildOrder(data,rows,record.prize,phone,now,Boolean(record.receipt));
       const hash=createHash('sha256').update(JSON.stringify(order)).digest('hex');
-      const receipt=await store.place(checkout,phone,dates(now).day,hash,order);
+      const receipt=await store.place(checkout,guest.id,dates(now).day,hash,order);
       const reference='DODO-'+checkout.toUpperCase();
       let messageId=receipt.messageId;
       if(receipt.fresh) {

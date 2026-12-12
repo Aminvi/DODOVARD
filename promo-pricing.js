@@ -6,13 +6,6 @@ const DodovardPromo = (() => {
   ];
   const bonus = 'Regular Smash Plantain Burger';
   const money = value => '₦' + value.toLocaleString('en-NG');
-  function phoneKey(value) {
-    const digits = String(value).trim().replace(/[\s()+-]/g,'');
-    if (/^0[789]\d{9}$/.test(digits)) return '234' + digits.slice(1);
-    if (/^234[789]\d{9}$/.test(digits)) return digits;
-    if (/^[789]\d{9}$/.test(digits)) return '234'+digits;
-    return '';
-  }
   function verifiedCart(lines,menu,pepperPrice) {
     if (!Array.isArray(lines) || !lines.length || lines.length > 200) throw Error('Check your basket.');
     const get = name => menu.find(x=>x.n===name);
@@ -60,6 +53,6 @@ const DodovardPromo = (() => {
       original:pending?null:subtotal+gift+fee, total:pending?null:subtotal-foodSaving+(waived?0:fee),
       foodTotal:subtotal-foodSaving};
   }
-  return {prizes,bonus,money,phoneKey,verifiedCart,quote};
+  return {prizes,bonus,money,verifiedCart,quote};
 })();
 if(typeof module!=='undefined') module.exports=DodovardPromo;

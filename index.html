@@ -956,7 +956,7 @@
       .hero-copy{min-height:0;max-width:580px;margin:28px 0}
       @media(max-width:700px){.hero{padding:145px 0 60px}.hero h1{font-size:clamp(64px,15vw,90px)}}
     </style>
-<link rel="stylesheet" href="wheel.css">
+<link rel="stylesheet" href="wheel.css?v=daily-2">
 </head>
   <body>
     <header class="nav" id="nav">
@@ -1250,7 +1250,7 @@
         <div class="payment-box">
           <div class="payment-kicker">Payment before confirmation</div>
           <div class="payment-total-label" id="amountLabel">Amount to pay</div>
-          <del id="promoOriginal" hidden></del><div class="payment-total" id="checkoutTotal">₦0</div><div id="checkoutBreakdown" class="checkout-breakdown" aria-live="polite"></div>
+          <del id="promoOriginal" hidden></del><div class="payment-total" id="checkoutTotal" tabindex="-1">₦0</div><div id="checkoutBreakdown" class="checkout-breakdown" aria-live="polite"></div>
           <p id="promoBenefit" hidden></p><button type="button" id="promoAddBurgers" hidden>Add regular smash burgers</button>
           <div class="payment-details">
             <div><span>Bank</span><strong>GT BANK</strong></div>
@@ -1304,9 +1304,10 @@
 
     <dialog id="promoWheel" aria-labelledby="wheelTitle">
       <button type="button" id="wheelClose" aria-label="Close prize wheel">×</button>
+      <div id="wheelConfetti" aria-hidden="true"></div>
       <div class="wheel-copy">
         <p class="wheel-kicker">DODOVARD <span>/</span> CHECKOUT PROMO</p>
-        <h2 id="wheelTitle">Congratulations!</h2>
+        <h2 id="wheelTitle" aria-live="polite">Congratulations!</h2>
         <p id="wheelIntro">You’ve unlocked a spin. See what’s on the menu for this order.</p>
       </div>
       <div class="wheel-stage" aria-hidden="true">
@@ -1315,11 +1316,9 @@
         <div class="wheel-hub"><img src="icons/icon-192.png" alt=""></div>
       </div>
       <div class="wheel-controls">
-        <label id="wheelPhoneLabel" for="wheelPhone">Order phone number</label>
-        <input id="wheelPhone" type="tel" autocomplete="tel" placeholder="0801 234 5678">
         <p id="wheelStatus" aria-live="polite" role="status"></p>
         <button id="wheelSpin" type="button">Spin the wheel <span aria-hidden="true">↗</span></button>
-        <small id="wheelRule">One spin per order. Your prize applies at checkout.</small>
+        <small id="wheelRule">One spin a day. Use your prize on this order.</small>
       </div>
     </dialog>
 
@@ -1741,7 +1740,7 @@
       renderItems();
       renderCart();
     </script>
-    <script src="wheel.js"></script>
-    <script src="checkout.js?v=promo-1"></script>
+    <script src="wheel.js?v=daily-2"></script>
+    <script src="checkout.js?v=daily-2"></script>
   </body>
 </html>
