@@ -26,7 +26,7 @@ test('daily spin survives concurrent requests, retries and placing an order',asy
   await store.place(id,guest,dates(now).day,'first',{Total:'₦100'});
   assert.equal((await store.place(id,guest,dates(now).day,'first',{})).fresh,false);
   await assert.rejects(()=>store.place(id,guest,dates(now).day,'different',{}),{status:409});
-  assert.deepEqual(await store.spin(guest,now),{day:dates(now).day,state:'used',checkout:id,fresh:false});
+  assert.deepEqual(await store.spin(guest,now),{day:dates(now).day,state:'used',checkout:id,prize,fresh:false});
   assert.equal(db.prepare('SELECT count(*) n FROM checkout_spin').get().n,1);
 });
 test('an unclaimed result expires at Lagos midnight and is replaced by exactly one new result',async()=>{
@@ -79,14 +79,14 @@ test('placement returns the stored price and same order for mail, WhatsApp and r
   }
   assert.equal((await call({action:'status'})).value.state,'available');
   const body={cart:basket};
-  const spin=await call({...body,action:'spin'});assert.equal(spin.code,200);
+  const spin=await call({action:'spin'});assert.equal(spin.code,200);
   const data={...body,checkout:spin.value.checkout,phone:'+234 801 234 5678',action:'place',name:'Test',sender:'Test',date:'2026-12-12',mode:'delivery',area:'Ikeja',address:'Example Street, Ikeja',Total:'₦1',prize:'half'};
   const bad=await call({...data,cart:[{...basket[0],p:1}]});assert.equal(bad.code,422);
   const order=await call(data);assert.equal(order.code,200);
   assert.deepEqual(sent[0].order,order.value.order);
   assert.deepEqual(JSON.parse(db.prepare('SELECT order_json FROM checkout_spin').get().order_json),order.value.order);
   assert.equal(order.value.order.Total,'₦'+quote(spin.value.prize,basket,{id:'L0',rate:3500},menu).total.toLocaleString('en-NG'));
-  assert.equal((await call({...body,action:'spin'})).value.state,'used');
+  assert.equal((await call({action:'spin'})).value.state,'used');
   assert.equal((await call({action:'status'})).value.state,'used');
   assert.equal(order.value.order.Phone,data.phone);
   assert.deepEqual((await call(data)).value,order.value);assert.equal(sent.length,1);

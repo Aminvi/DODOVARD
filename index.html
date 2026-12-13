@@ -956,7 +956,7 @@
       .hero-copy{min-height:0;max-width:580px;margin:28px 0}
       @media(max-width:700px){.hero{padding:145px 0 60px}.hero h1{font-size:clamp(64px,15vw,90px)}}
     </style>
-<link rel="stylesheet" href="wheel.css?v=daily-2">
+<link rel="stylesheet" href="wheel.css?v=welcome-1">
 </head>
   <body>
     <header class="nav" id="nav">
@@ -982,6 +982,7 @@
             <div class="eyebrow"><span class="dot"></span> PLANTAIN UNIVERSE</div>
             <h1>Everything<br>plantain.</h1>
             <p class="hero-copy">Big flavours. Serious plantain. From stuffed boats to smash burgers and pancakes — Dodovard does plantain differently.</p>
+            <p class="daily-result" id="dailyResult" role="status" hidden></p>
             <div class="ctas"><a class="primary" href="#order">Order your Dodo →</a><a class="secondary" href="#menu">Explore the menu</a></div>
           </div>
         </div>
@@ -1246,12 +1247,11 @@
           <button class="close" onclick="closeCheckout()">×</button>
         </div>
 
-        <button class="promo-invite" id="promoInvite" type="button">Spin the Dodovard wheel <span aria-hidden="true">↗</span></button>
         <div class="payment-box">
           <div class="payment-kicker">Payment before confirmation</div>
           <div class="payment-total-label" id="amountLabel">Amount to pay</div>
           <del id="promoOriginal" hidden></del><div class="payment-total" id="checkoutTotal" tabindex="-1">₦0</div><div id="checkoutBreakdown" class="checkout-breakdown" aria-live="polite"></div>
-          <p id="promoBenefit" hidden></p><button type="button" id="promoAddBurgers" hidden>Add regular smash burgers</button>
+          <p id="promoBenefit" hidden></p><button type="button" id="promoRestore" hidden>Check saved prize</button><button type="button" id="promoAddBurgers" hidden>Add regular smash burgers</button>
           <div class="payment-details">
             <div><span>Bank</span><strong>GT BANK</strong></div>
             <div><span>Account name</span><strong>MORDI CHIWETA OLUWATAMILORE</strong></div>
@@ -1306,9 +1306,9 @@
       <button type="button" id="wheelClose" aria-label="Close prize wheel">×</button>
       <div id="wheelConfetti" aria-hidden="true"></div>
       <div class="wheel-copy">
-        <p class="wheel-kicker">DODOVARD <span>/</span> CHECKOUT PROMO</p>
+        <p class="wheel-kicker">DODOVARD <span>/</span> DAILY SPIN</p>
         <h2 id="wheelTitle" aria-live="polite">Congratulations!</h2>
-        <p id="wheelIntro">You’ve unlocked a spin. See what’s on the menu for this order.</p>
+        <p id="wheelIntro">Spin for a prize before you choose your meal.</p>
       </div>
       <div class="wheel-stage" aria-hidden="true">
         <div class="wheel-pointer"></div>
@@ -1318,7 +1318,7 @@
       <div class="wheel-controls">
         <p id="wheelStatus" aria-live="polite" role="status"></p>
         <button id="wheelSpin" type="button">Spin the wheel <span aria-hidden="true">↗</span></button>
-        <small id="wheelRule">One spin a day. Use your prize on this order.</small>
+        <small id="wheelRule">One spin a day. Your prize applies at checkout.</small>
       </div>
     </dialog>
 
@@ -1717,7 +1717,6 @@
         refreshDeliveryDate();
         updateCheckoutTotal();
         document.getElementById("checkoutModal").classList.add("show");
-        promoCheckoutOpened();
       }
       function closeCheckout() {
         document.getElementById("checkoutModal").classList.remove("show");
@@ -1740,7 +1739,7 @@
       renderItems();
       renderCart();
     </script>
-    <script src="wheel.js?v=daily-2"></script>
-    <script src="checkout.js?v=daily-2"></script>
+    <script src="wheel.js?v=welcome-1"></script>
+    <script src="checkout.js?v=welcome-1"></script>
   </body>
 </html>

@@ -6,7 +6,7 @@
   box-shadow:0 14px 60px #0005; text-align:center; font-family:inherit;
 }
 #promoWheel::backdrop { background:rgba(18,17,11,.76); backdrop-filter:blur(4px) }
-#promoWheel button,#promoWheel input,.promo-invite,#promoAddBurgers {font:inherit}
+#promoWheel button,#promoWheel input,#promoRestore,#promoAddBurgers {font:inherit}
 #wheelClose {position:absolute;right:12px;top:10px;width:36px;height:36px;background:transparent;border:0;color:var(--ink);font-size:26px!important;cursor:pointer}
 .wheel-kicker {font-size:10px;letter-spacing:.17em;font-weight:850;margin:3px 22px 10px}
 .wheel-kicker span {color:#a67404;margin:0 4px}
@@ -22,7 +22,7 @@
 .wheel-hub {position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:25%;aspect-ratio:1;border-radius:50%;border:3px solid var(--sun);background:#000;box-shadow:0 0 0 2px #151510,0 3px 8px #0004;display:grid;place-items:center;overflow:hidden}
 .wheel-hub img {width:95%;height:95%;object-fit:contain;border-radius:50%}
 .wheel-controls {max-width:320px;margin:auto;text-align:left}
-#wheelSpin,.promo-invite,#promoAddBurgers {border:1px solid #151510;background:#ffd42b;color:#161510;border-radius:12px;font-weight:800;cursor:pointer}
+#wheelSpin,#promoRestore,#promoAddBurgers {border:1px solid #151510;background:#ffd42b;color:#161510;border-radius:12px;font-weight:800;cursor:pointer}
 #wheelSpin {display:block;width:100%;padding:13px 20px;box-shadow:0 3px 0 #181710;text-align:center;margin:9px 0 6px}
 #wheelSpin span {margin-left:6px}
 #wheelSpin:disabled {cursor:wait;opacity:.7}
@@ -30,8 +30,8 @@
 #wheelRule {margin-top:9px}
 #wheelStatus {font-size:13px;margin:6px 0 0}
 #wheelStatus:empty {display:none}
-.promo-invite {width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;margin:10px 0}
 #promoOriginal {color:inherit;opacity:.75;font-size:15px}
+.daily-result {width:fit-content;max-width:100%;margin:0 0 18px;padding:10px 15px;border:1px dashed #b68312;border-radius:10px;background:#fff4bf;color:#171611;font-size:14px;font-weight:700;line-height:1.4}
 #promoBenefit {font-size:14px;line-height:1.4;font-weight:700;margin:8px 0}
 #promoAddBurgers {padding:8px 12px;margin:5px 0}
 @media (prefers-reduced-motion:reduce) {.wheel-disc {transition:none}}

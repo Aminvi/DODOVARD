@@ -3,7 +3,10 @@ const promoStorage='dodovard.daily-wheel.v2';
 const promoEvent='dodovard.daily-wheel.change';
 const wheelLabels=['50% off','₦2,000\noff','10% off','Better luck\nnext time','Buy 2,\nget 1 free','Free\ndelivery','15% off','Try again'];
 let spinning=false, checking=false, wheelTurns=0, promoConfirmed=false, checked=false;
-let returnToCheckoutTimer;
+const dismissedKey='dodovard.daily-wheel.dismissed';
+let dismissedDay='';
+try {dismissedDay=localStorage.getItem(dismissedKey)||'';} catch {}
+let resultTimer;
 function freshPromo(day=Dodovard.clock().today) { return {id:'',day,prize:'',used:false}; }
 function loadPromo() {
   try {
@@ -22,10 +25,16 @@ function announceChange() {
 }
 function acceptDailyState(state) {
   if(!['available','awarded','used'].includes(state.state) ||
-     (state.state==='awarded' && !DodovardPromo.prizes.some(([id])=>id===state.prize))) throw Error('Invalid daily spin.');
-  promo={day:state.day,id:state.checkout||'',prize:state.state==='awarded'?state.prize:'',used:state.state==='used'};
-  promoConfirmed=Boolean(promo.prize);checked=true;rememberPromoCart();
+     (state.state!=='available' && !DodovardPromo.prizes.some(([id])=>id===state.prize))) throw Error('Invalid daily spin.');
+  promo={day:state.day,id:state.checkout||'',prize:state.prize||'',used:state.state==='used'};
+  promoConfirmed=state.state==='awarded';checked=true;rememberPromoCart();
   updateCheckoutTotal();
+}
+function dailyResultText() {
+  if(!promoConfirmed && !promo.used) return '';
+  const prize=DodovardPromo.prizes.find(([id])=>id===promo.prize);
+  if(!prize || ['luck','again'].includes(promo.prize)) return 'You’ve spun today. Try again tomorrow.';
+  return prize[1] + (promo.used?' · Used today':' · Applies at checkout today');
 }
 function drawWheel() {
   const disc=wheelEl('wheelDisc');
@@ -37,20 +46,21 @@ function drawWheel() {
     disc.append(node);
   });
 }
-function pointTo(prize,animate) {
+async function pointTo(prize,animate) {
   const angle=DodovardPromo.prizes.findIndex(([key])=>key===prize)*45;
   const disc=wheelEl('wheelDisc');
   const target=(360-angle)%360;
   wheelTurns=animate?(Math.floor(wheelTurns/360)+5)*360+target:target;
   disc.style.transitionDuration=animate?'':'0s';
   disc.style.transform='rotate('+wheelTurns+'deg)';
+  if(animate) await Promise.allSettled(disc.getAnimations().map(animation=>animation.finished));
 }
 function wheelCopy(result) {
   const titles={half:'You won 50% off!',cash:'You won ₦2,000 off!',ten:'You won 10% off!',fifteen:'You won 15% off!',ship:'Free delivery!',burger:'A burger on us!',luck:'Better luck next time',again:'Try again tomorrow'};
   const subtitles={burger:'Buy two smash burgers in this order and we’ll add a regular smash burger free.',ship:'Choose delivery at checkout to use your prize.',luck:'There’s no discount on this spin. Come back tomorrow for another spin.',again:'This spin is complete. Your next spin opens tomorrow.'};
   wheelEl('wheelTitle').textContent=result?titles[result]:'Congratulations!';
-  wheelEl('wheelIntro').textContent=result?(subtitles[result]||'Your discount is ready. You’ll see your savings at checkout.'):'You’ve unlocked a spin. See what’s on the menu for this order.';
-  wheelEl('wheelSpin').textContent=result?'Continue to checkout →':'Spin the wheel ↗';
+  wheelEl('wheelIntro').textContent=result?(subtitles[result]||'Your discount is ready. You’ll see your savings at checkout.'):'Spin for a prize before you choose your meal.';
+  wheelEl('wheelSpin').textContent=result?'Browse the menu →':'Spin the wheel ↗';
 }
 async function promoRequest(data) {
   const response=await fetch('/api/checkout-promo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(32000)});
@@ -59,40 +69,42 @@ async function promoRequest(data) {
   return result;
 }
 function openWheel() {
-  clearTimeout(returnToCheckoutTimer);
+  clearTimeout(resultTimer);
   const dialog=wheelEl('promoWheel');
   wheelCopy(promoConfirmed?promo.prize:'');wheelEl('wheelStatus').textContent='';
   pointTo(promoConfirmed?promo.prize:DodovardPromo.prizes[0][0],false);
   if(!dialog.open) dialog.showModal();
 }
 function closeWheel() {
-  clearTimeout(returnToCheckoutTimer);
+  clearTimeout(resultTimer);
   if(wheelEl('promoWheel').open) wheelEl('promoWheel').close();
   wheelEl('wheelConfetti').replaceChildren();
 }
-async function promoCheckoutOpened(viewPrize=false) {
+function dismissWheel() {
+  if(spinning) return;
+  dismissedDay=Dodovard.clock().today;
+  try {localStorage.setItem(dismissedKey,dismissedDay);} catch {}
+  closeWheel();
+}
+async function syncDailyPromotion(offer=false) {
   if(checking || spinning) return;
-  if(promo.day!==Dodovard.clock().today) {promo=freshPromo();promoConfirmed=false;checked=false;updateCheckoutTotal();}
-  const shouldShow=viewPrize || (!promo.used && !promo.prize);
-  if(shouldShow) openWheel();
   checking=true;
-  wheelEl('wheelSpin').disabled=true;wheelEl('wheelStatus').textContent='Checking today’s spin…';
   try {
-    // Serialize first-time cookie setup across tabs before either tab can draw.
     const check=()=>promoRequest({action:'status'});
     const state=navigator.locks?await navigator.locks.request('dodovard-daily-session',check):await check();
     acceptDailyState(state);
-    if(!wheelEl('checkoutModal').classList.contains('show')) return;
-    if(promo.used || (promoConfirmed && !viewPrize)) {closeWheel();return;}
-    if(shouldShow && !wheelEl('promoWheel').open) return;
-    openWheel();
+    if(state.state!=='available') {closeWheel();return;}
+    if(offer && dismissedDay!==state.day && !document.hidden &&
+       !wheelEl('checkoutModal').classList.contains('show') &&
+       !document.querySelector('dialog[open], .cart-drawer.show')) {
+      openWheel();
+      wheelEl('wheelSpin').focus({preventScroll:true});
+    }
   } catch {
-    checked=false;promoConfirmed=false;updateCheckoutTotal();
-    wheelEl('wheelStatus').textContent='Couldn’t check the wheel. Tap to retry.';
-  } finally {
-    checking=false;wheelEl('wheelSpin').disabled=false;
-    if(wheelEl('promoWheel').open) wheelEl('wheelSpin').focus({preventScroll:true});
-  }
+    checked=false;
+    if(!promoConfirmed) updateCheckoutTotal();
+    if(wheelEl('promoWheel').open) wheelEl('wheelStatus').textContent='Couldn’t check your spin. Please try again.';
+  } finally {checking=false;}
 }
 function celebrate() {
   const layer=wheelEl('wheelConfetti');
@@ -112,53 +124,50 @@ function celebrate() {
 }
 async function spinWheel() {
   if(spinning || checking) return;
-  if(promoConfirmed || promo.used) {closeWheel();return;}
-  if(!checked) {await promoCheckoutOpened();if(!checked || promoConfirmed || promo.used) return;}
+  if(promoConfirmed || promo.used) {closeWheel();document.getElementById('menu')?.scrollIntoView();return;}
+  if(!checked) {await syncDailyPromotion();if(!checked || promoConfirmed || promo.used) return;}
   spinning=true;rememberPromoCart();
   const button=wheelEl('wheelSpin');
   button.disabled=true;wheelEl('wheelClose').disabled=true;
   wheelEl('wheelStatus').textContent='Spinning…';
   try {
-    const state=await promoRequest({action:'spin',cart});
+    const state=await promoRequest({action:'spin'});
     if(state.state==='used') {acceptDailyState(state);closeWheel();return;}
     if(state.state!=='awarded') throw Error('Invalid wheel result.');
     const motion=state.fresh && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    pointTo(state.prize,motion);
-    if(motion) await new Promise(resolve=>setTimeout(resolve,3300));
+    await pointTo(state.prize,motion);
     if(state.day!==Dodovard.clock().today) {checked=false;wheelEl('wheelStatus').textContent='A new day has started. Tap for today’s spin.';return;}
     acceptDailyState(state);announceChange();
     wheelCopy(state.prize);wheelEl('wheelStatus').textContent='';
     if(state.fresh && !['luck','again'].includes(state.prize)) celebrate();
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      returnToCheckoutTimer=setTimeout(()=>{
-        if(!wheelEl('promoWheel').open) return;
-        closeWheel();
-        wheelEl('checkoutTotal').focus();
-      },2800);
-    }
+    resultTimer=setTimeout(closeWheel,4200);
   } catch(error) {
     checked=false;wheelEl('wheelStatus').textContent=error.status?error.message:'Couldn’t confirm that spin. Tap to recover today’s result.';
   } finally {spinning=false;button.disabled=false;wheelEl('wheelClose').disabled=false;}
 }
 function renderPromoTotal(delivery) {
-  const q=DodovardPromo.quote(promo.prize,cart,delivery,items);
+  const summary=wheelEl('dailyResult');
+  const result=dailyResultText();
+  summary.hidden=!result;
+  if(summary.textContent!==result) summary.textContent=result;
   const original=wheelEl('promoOriginal'), benefit=wheelEl('promoBenefit'),add=wheelEl('promoAddBurgers');
   original.hidden=true;benefit.hidden=true;add.hidden=true;
-  wheelEl('promoInvite').hidden=promo.used;
+  wheelEl('promoRestore').hidden=true;
   if(promo.used) {
-    benefit.hidden=false;benefit.textContent='Today’s spin has been used. Come back tomorrow.';
+    benefit.hidden=false;benefit.textContent=result;
     return;
   }
   if(!promoConfirmed) {
-    wheelEl('promoInvite').textContent='Spin the Dodovard wheel ↗';
     if(promo.prize) {
-      wheelEl('checkoutTotal').textContent='Confirm your spin';
-      wheelEl('amountLabel').textContent='Reopen the wheel to restore your prize';
+      wheelEl('checkoutTotal').textContent='Verifying discount…';
+      wheelEl('amountLabel').textContent='Checking your saved prize before payment';
+      wheelEl('promoRestore').hidden=false;
       document.querySelector('.payment-details').hidden=true;
     }
     return;
   }
   const prize=promo.prize, label=DodovardPromo.prizes.find(([key])=>key===prize)[1];
+  const q=DodovardPromo.quote(prize,cart,delivery,items);
   benefit.hidden=false;
   const missing=Math.max(0,2-q.burgerCount);
   let explanation=label;
@@ -175,45 +184,50 @@ function renderPromoTotal(delivery) {
     wheelEl('deliveryRate').textContent=delivery.quote?'Custom area · delivery fee waived. Please confirm availability.':delivery.id+' · ₦0 with your prize';
     wheelEl('checkoutBreakdown').textContent='Meals & add-ons: '+naira(q.subtotal)+' · Delivery: ₦0 with your prize';
   }
-  wheelEl('promoInvite').textContent='View your spin · '+label;
 }
 async function submitPromoOrder(data) {
   const status=wheelEl('orderStatus'),button=wheelEl('submitOrderButton');
-  if(!promoConfirmed) {void promoCheckoutOpened(true);status.textContent='Confirm your saved spin before placing this order.';return;}
+  if(!promoConfirmed) {await syncDailyPromotion();status.textContent='Review your updated total before placing your order.';return;}
   checkoutState.busy=true;button.disabled=true;status.textContent='Placing your order…';
   try {
     const receipt=await promoRequest({...data,action:'place',checkout:promo.id,cart});
     if(!receipt.placed) throw Error('Your order was not confirmed. Please retry.');
     const message='Hello Dodovard! Here is my order request.\nOrder reference: '+receipt.reference+'\n\n'+Object.entries(receipt.order).map(([k,v])=>k+': '+v).join('\n');
-    promo={...promo,used:true,prize:''};promoConfirmed=false;cart=[];renderCart();announceChange();
-    wheelEl('promoInvite').textContent='Spin the Dodovard wheel ↗';closeCheckout();
+    promo.used=true;promoConfirmed=false;cart=[];renderCart();updateCheckoutTotal();announceChange();
+    closeCheckout();
     alert(receipt.emailed?'Your order was emailed with your wheel result. Tap Send in WhatsApp to confirm.':'Your order was saved. Tap Send in WhatsApp to share it with Dodovard.');
     window.location.assign('https://wa.me/2349131101569?text='+encodeURIComponent(message));
   } catch(error) {
     status.textContent=error.status?error.message:'We couldn’t confirm your order. Retry here using the same checkout.';
-    if(error.status===410 || error.status===409) await promoCheckoutOpened();
+    if(error.status===410 || error.status===409) await syncDailyPromotion();
   } finally {checkoutState.busy=false;button.disabled=false;}
 }
 window.addEventListener('storage',event=>{
   if(event.key!==promoEvent || !event.newValue || checkoutState.busy) return;
   const change=JSON.parse(event.newValue);
   if(change.used && change.id===promo.id) {
-    promo={...promo,used:true,prize:''};promoConfirmed=false;
+    promo.used=true;promoConfirmed=false;
     cart=[];renderCart();closeWheel();closeCheckout();updateCheckoutTotal();
-  } else if(wheelEl('checkoutModal').classList.contains('show')) void promoCheckoutOpened();
+  } else void syncDailyPromotion();
 });
 function expireOpenPromo() {
   if(checkoutState.busy || spinning || checking || promo.day===Dodovard.clock().today) return;
   promo=freshPromo();promoConfirmed=false;checked=false;rememberPromoCart();updateCheckoutTotal();
-  if(wheelEl('checkoutModal').classList.contains('show')) void promoCheckoutOpened();
+  if(!document.hidden) void syncDailyPromotion(true);
 }
 setInterval(expireOpenPromo,1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden) expireOpenPromo();});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden) return;
+  if(promo.day!==Dodovard.clock().today) expireOpenPromo();
+  else if(!checked) void syncDailyPromotion(true);
+});
+window.addEventListener('DOMContentLoaded',()=>{if(!document.hidden) void syncDailyPromotion(true);},{once:true});
+window.addEventListener('pageshow',event=>{if(event.persisted) void syncDailyPromotion(true);});
 drawWheel();renderCart();
-wheelEl('promoInvite').addEventListener('click',()=>promoCheckoutOpened(true));
+wheelEl('promoRestore').addEventListener('click',()=>syncDailyPromotion());
 wheelEl('wheelSpin').addEventListener('click',spinWheel);
-wheelEl('wheelClose').addEventListener('click',closeWheel);
-wheelEl('promoWheel').addEventListener('cancel',event=>{if(spinning) event.preventDefault();});
+wheelEl('wheelClose').addEventListener('click',dismissWheel);
+wheelEl('promoWheel').addEventListener('cancel',event=>{event.preventDefault();dismissWheel();});
 wheelEl('promoAddBurgers').addEventListener('click',()=>{
   const meal=items.find(m=>m.n===DodovardPromo.bonus), q=2-cart.reduce((n,x)=>n+(x.c==='burgers'?x.q:0),0);
   if(q>0) putInCart(meal.n,meal.p,q,meal.c);

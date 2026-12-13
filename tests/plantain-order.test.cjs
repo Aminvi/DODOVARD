@@ -10,7 +10,7 @@ function setup() {
   const get=id=>{if(!elements.has(id)) elements.set(id,{value:'',textContent:'',innerHTML:'',focus(){},classList:{add(){},remove(){}}});return elements.get(id);};
   const buttons=[{},{}];let opened=0,alerts=0,requests=0;
   get('checkoutModal').classList.add=()=>opened++;
-  const ctx=vm.createContext({document:{getElementById:get,querySelectorAll:()=>buttons},naira:n=>'₦'+n,alert:()=>alerts++,promoCheckoutOpened(){},syncVisibleViewport(){},refreshDeliveryDate(){},updateCheckoutTotal(){},currentDelivery:()=>({quote:true}),checkoutState:{busy:false},byId:get,fetch(){requests++;throw new Error('Unexpected external request');}});
+  const ctx=vm.createContext({document:{getElementById:get,querySelectorAll:()=>buttons},naira:n=>'₦'+n,alert:()=>alerts++,syncVisibleViewport(){},refreshDeliveryDate(){},updateCheckoutTotal(){},currentDelivery:()=>({quote:true}),checkoutState:{busy:false},byId:get,fetch(){requests++;throw new Error('Unexpected external request');}});
   vm.runInContext('let cart=[];'+between(html,'const plantainOrderMessage=','function openCart()')+between(html,'function putInCart(','function openGroup(')+between(html,'function checkoutFromCart()','function scrollToOrder()')+between(html,'function openCheckout()','window.addEventListener("scroll"')+between(checkout,'async function submitOrder()','\nfilterDeliveryAreas();setFulfilment();'),ctx);
   return {ctx,get,buttons,run:code=>vm.runInContext(code,ctx),opened:()=>opened,alerts:()=>alerts,requests:()=>requests};
 }

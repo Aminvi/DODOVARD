@@ -19,7 +19,7 @@ function buildOrder(data,rows,prize,phone,now,alreadyPlaced) {
   const order={Name:text(name,100),Phone:phone,Fulfilment:pickup?'Pickup':'Delivery',Address:pickup?config.pickupNote:text(address),Area:pickup?'Pickup':text(area)||'Unlisted area',Zone:delivery.id,Date:new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Lagos',dateStyle:'full'}).format(new Date(date+'T12:00Z')),
     'Order items':lines.join('\n'),Subtotal:money(q.subtotal),Promotion:summary,'Delivery fee':deliveryFee,
     Total:pending?'Pending delivery confirmation · food '+money(q.foodTotal):money(q.total),
-    'Sender name':text(sender,120)||'Awaiting delivery quote',Notes:[text(notes,800), 'Checkout wheel: '+summary].filter(Boolean).join('\n')};
+    'Sender name':text(sender,120)||'Awaiting delivery quote',Notes:[text(notes,800), 'Daily wheel: '+summary].filter(Boolean).join('\n')};
   if (!pickup && map && Number.isFinite(map.lat) && Number.isFinite(map.lon)) order['Map location']=text(map.label)+' https://www.openstreetmap.org/?mlat='+map.lat+'&mlon='+map.lon;
   return order;
 }
@@ -48,12 +48,12 @@ function handler(getStore=productionStore,send=notify,clock=()=>new Date()) {
       if(guest.token) {
         const secure=req.headers.origin.startsWith('https:')?'; Secure':'';
         res.setHeader('Set-Cookie','dodo_guest='+guest.token+'; HttpOnly; SameSite=Lax; Path=/; Max-Age=31536000'+secure);
-        if(action!=='status') throw failure(409,'Reopen checkout and allow site cookies to use the wheel.');
+        if(action!=='status') throw failure(409,'Allow site cookies and reload the homepage to spin.');
       }
       if(action==='status') return res.status(200).json(await store.today(guest.id,now));
+      if(action==='spin') return res.status(200).json(await store.spin(guest.id,now));
       let rows;
       try {rows=verifiedCart(data.cart,menu,config.extraPepperPrice);} catch(error) {throw failure(422,error.message);}
-      if(action==='spin') return res.status(200).json(await store.spin(guest.id,now));
       const phone=text(data.phone,60);
       if(phone.replace(/\D/g,'').length<7) throw failure(422,'Please enter your order phone number in checkout.');
       if(typeof checkout!=='string' || checkout.length!==36) throw failure(400,'Invalid checkout reference.');

@@ -114,7 +114,7 @@ async function submitOrder() {
     invalid('Choose an available pickup / delivery date.','deliveryDateTrigger');return;
   }
   if(!delivery.quote&&!sender) {invalid('Enter the sender’s name on your bank transfer.','paymentReference');return;}
-  if(promo.prize || promoConfirmed) {
+  if(promo.prize && !promo.used) {
     return submitPromoOrder({name,phone,address,date,sender,notes:byId('customerNotes').value.trim(),area:byId('deliveryArea').value,mode:checkoutState.mode,custom:byId('customDelivery').checked,map:checkoutState.mapLocation});
   }
   const subtotal=cart.reduce((sum,item)=>sum+item.p*item.q,0),total=delivery.quote?null:subtotal+delivery.rate;

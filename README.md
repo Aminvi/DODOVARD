@@ -49,11 +49,11 @@ Both pages declare the Dodovard Apple touch icon, favicons and web app manifest.
 
 After the updated site is live, remove any old blank shortcut, reopen the website in the phone browser and add it to the Home Screen again.
 
-## Checkout wheel
+## Daily storefront wheel
 
-Customers select their meals and open the original bank-transfer checkout. A single tap spins the wheel, winning outcomes show confetti, and the saved result is applied to the current basket. The original checkout collects the customer’s contact and fulfilment details when they place their order.
+The storefront offers the wheel on page load, before the customer selects a meal. A tap spins it. When it stops, the customer sees their result and winning outcomes show confetti. The popup closes after the result, and the original checkout applies the saved prize. Dismissing the invitation hides it for the rest of the Lagos calendar day in that browser. The original checkout collects the customer’s contact and fulfilment details when they place their order.
 
-The server records one spin per guest browser per Lagos calendar day, including after a completed order. A signed, first-party HttpOnly cookie identifies the browser. Anonymous shoppers using a different browser or clearing that cookie count as new guests. Refreshing, reopening checkout or opening another tab with the same cookie restores today’s result. A prize can be redeemed once. The next day starts with a fresh draw and replaces any unclaimed prize on an unfinished basket. “Try again” means tomorrow. Order records preserve the promotion and totals used when the order was placed.
+The server records one spin per guest browser per Lagos calendar day, including after a completed order. A signed, first-party HttpOnly cookie identifies the browser. Anonymous shoppers using a different browser or clearing that cookie count as new guests. Refreshing, reopening checkout or opening another tab with the same cookie restores today’s result. The homepage shows the saved prize after refresh and marks it as used after the order is placed. A prize can be redeemed once. The next day starts with a fresh draw and replaces any unclaimed prize on an unfinished basket. “Try again” means tomorrow. Order records preserve the promotion and totals used when the order was placed.
 
 In each consecutive group of ten spins, one randomly assigned slot awards the burger. Each group of fifteen has one free-delivery slot. The first available ordinary slot each Monday–Sunday Lagos week awards 50% off. Of the remaining ordinary slots, ₦2,000 off, 10% off and 15% off each have a 30% chance. The two no-discount results each have a 5% chance.
 
@@ -62,7 +62,7 @@ Fixed and percentage savings apply to the meal and add-on subtotal. Buy two paid
 ### Enable on Vercel
 
 1. Connect a persistent Turso database to the Vercel project. Set the server environment variables `TURSO_DATABASE_URL` (libsql or HTTPS URL), `TURSO_AUTH_TOKEN` (write access), and `PROMO_CUSTOMER_KEY` (a stable random secret, at least 32 bytes). Use separate databases for preview and production so test spins do not consume customer prizes.
-2. Deploy the updated repository with its `api` and `lib` folders. The first spin creates the `checkout_spin` table. The wheel uses Turso’s SQL-over-HTTP endpoint without new npm dependencies. Keep the customer key stable so returning browsers keep the same identifier.
+2. Deploy the updated repository with its `api` and `lib` folders. The first promotion request creates the `checkout_spin` table. The wheel uses Turso’s SQL-over-HTTP endpoint without new npm dependencies. Keep the customer key stable so returning browsers keep the same identifier.
 3. Test a preview order before enabling the promotion on the production domain. A real promo submission saves an order and calls the merchant’s notification service. Without a database connection, the site reports the wheel as unavailable and issues no prize.
 
 Run `node --test tests/*.cjs` with Node 22.13 or newer to check the promotion and the existing checkout. The tests use SQLite in memory and a test mail sender.
