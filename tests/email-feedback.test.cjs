@@ -10,7 +10,7 @@ function setup(response) {
   const byId=id=>{if(!elements.has(id))elements.set(id,{});return elements.get(id);};
   const alerts=[],destinations=[],requests=[];
   const ctx=vm.createContext({byId,crypto:webcrypto,AbortSignal,
-    checkoutState:{mode:'pickup',busy:false,emailSent:new Set()},
+    promo:{prize:''},promoConfirmed:false,checkoutState:{mode:'pickup',busy:false,emailSent:new Set()},
     Dodovard:{emailRecipient:'dodovardng@gmail.com',pickupNote:'Details shared after confirmation'},
     hasPlantainDish:()=>true,currentDelivery:()=>({rate:0,area:'Pickup',id:'pickup',quote:false}),
     allowedDeliveryDate:()=>true,deliveryDateLabel:()=> 'Wednesday, 4 November 2026',
