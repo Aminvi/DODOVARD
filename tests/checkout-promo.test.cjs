@@ -54,8 +54,13 @@ test('each complete cohort gets exactly one burger per ten, free delivery per fi
 });
 test('all eight outcomes price ordinary, quoted and pickup orders correctly',()=>{
   const delivery={id:'L0',rate:3500,quote:false};
-  const totals={half:11000,cash:16500,ten:17000,luck:18500,burger:18500,ship:15000,fifteen:16250,again:18500};
+  const totals={half:11000,cash:16500,ten:17000,luck:18500,burger:18500,ship:15000,fifteen:16250,turkey:18500};
   for(const [id,total] of Object.entries(totals)) assert.equal(quote(id,basket,delivery,menu).total,total);
+  const turkey = quote('turkey', basket, delivery, menu);
+  assert.equal(turkey.giftName, 'Grilled Turkey');
+  assert.equal(turkey.savings, 6000);
+  assert.equal(turkey.original, turkey.total + 6000);
+  assert.equal(quote('again', basket, delivery, menu).gift, 0);
   assert.equal(quote('burger',basket,delivery,menu).original,26000);
   assert.equal(quote('burger',[{...basket[0],q:1}],delivery,menu).gift,0);
   assert.equal(quote('ship',basket,{id:'L5',rate:null,quote:true},menu).total,null);

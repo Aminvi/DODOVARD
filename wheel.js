@@ -1,7 +1,7 @@
 const wheelEl=id=>document.getElementById(id);
 const promoStorage='dodovard.daily-wheel.v2';
 const promoEvent='dodovard.daily-wheel.change';
-const wheelLabels=['50% off','₦2,000\noff','10% off','Better luck\nnext time','Buy 2,\nget 1 free','Free\ndelivery','15% off','Try again'];
+const wheelLabels=['50% off','₦2,000\noff','10% off','Better luck\nnext time','Buy 2 smash\nplantain burgers\nget one free','Free\ndelivery','15% off','FREE TURKEY'];
 let spinning=false, checking=false, wheelTurns=0, promoConfirmed=false, checked=false;
 const dismissedKey='dodovard.daily-wheel.dismissed';
 let dismissedDay='';
@@ -25,7 +25,7 @@ function announceChange() {
 }
 function acceptDailyState(state) {
   if(!['available','awarded','used'].includes(state.state) ||
-     (state.state!=='available' && !DodovardPromo.prizes.some(([id])=>id===state.prize))) throw Error('Invalid daily spin.');
+     (state.state!=='available' && !DodovardPromo.prizeLabel(state.prize))) throw Error('Invalid daily spin.');
   promo={day:state.day,id:state.checkout||'',prize:state.prize||'',used:state.state==='used'};
   promoConfirmed=state.state==='awarded';checked=true;rememberPromoCart();
   updateCheckoutTotal();
@@ -56,8 +56,8 @@ async function pointTo(prize,animate) {
   if(animate) await Promise.allSettled(disc.getAnimations().map(animation=>animation.finished));
 }
 function wheelCopy(result) {
-  const titles={half:'You won 50% off!',cash:'You won ₦2,000 off!',ten:'You won 10% off!',fifteen:'You won 15% off!',ship:'Free delivery!',burger:'A burger on us!',luck:'Better luck next time',again:'Try again tomorrow'};
-  const subtitles={burger:'Buy two smash burgers in this order and we’ll add a regular smash burger free.',ship:'Choose delivery at checkout to use your prize.',luck:'There’s no discount on this spin. Come back tomorrow for another spin.',again:'This spin is complete. Your next spin opens tomorrow.'};
+  const titles={half:'You won 50% off!',cash:'You won ₦2,000 off!',ten:'You won 10% off!',fifteen:'You won 15% off!',ship:'Free delivery!',burger:'A burger on us!',turkey:'You won free turkey!',luck:'Better luck next time',again:'Try again tomorrow'};
+  const subtitles={turkey:'One portion of Grilled Turkey will be added to your order for free.',burger:'Buy two smash plantain burgers and we’ll add a regular smash plantain burger free.',ship:'Choose delivery at checkout to use your prize.',luck:'There’s no discount on this spin. Come back tomorrow for another spin.',again:'This spin is complete. Your next spin opens tomorrow.'};
   wheelEl('wheelTitle').textContent=result?titles[result]:'Congratulations!';
   wheelEl('wheelIntro').textContent=result?(subtitles[result]||'Your discount is ready. You’ll see your savings at checkout.'):'Spin for a prize before you choose your meal.';
   wheelEl('wheelSpin').textContent=result?'Browse the menu →':'Spin the wheel ↗';
@@ -122,9 +122,35 @@ function celebrate() {
   }
   setTimeout(()=>layer.replaceChildren(),2050);
 }
+let wheelAudio;
+function startWheelAudio() {
+  if (!wheelEl('wheelSound').checked) return;
+  try {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (Context && !wheelAudio) wheelAudio = new Context();
+    wheelAudio?.resume().catch(() => {});
+  } catch { /* Audio is optional. */ }
+}
+function playWheelNotes(notes, spacing) {
+  if (!wheelEl('wheelSound').checked || wheelAudio?.state !== 'running') return;
+  notes.forEach((frequency, i) => {
+    const tone = wheelAudio.createOscillator();
+    const volume = wheelAudio.createGain();
+    const start = wheelAudio.currentTime + i * spacing;
+    tone.frequency.value = frequency;
+    volume.gain.setValueAtTime(0.0001, start);
+    volume.gain.exponentialRampToValueAtTime(0.06, start + 0.009);
+    volume.gain.exponentialRampToValueAtTime(0.0001, start + 0.36);
+    tone.connect(volume).connect(wheelAudio.destination);
+    tone.start(start);
+    tone.stop(start + 0.37);
+    tone.onended = () => { tone.disconnect(); volume.disconnect(); };
+  });
+}
 async function spinWheel() {
   if(spinning || checking) return;
   if(promoConfirmed || promo.used) {closeWheel();document.getElementById('menu')?.scrollIntoView();return;}
+  startWheelAudio();
   if(!checked) {await syncDailyPromotion();if(!checked || promoConfirmed || promo.used) return;}
   spinning=true;rememberPromoCart();
   const button=wheelEl('wheelSpin');
@@ -135,11 +161,12 @@ async function spinWheel() {
     if(state.state==='used') {acceptDailyState(state);closeWheel();return;}
     if(state.state!=='awarded') throw Error('Invalid wheel result.');
     const motion=state.fresh && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(state.fresh) playWheelNotes([784,988,1175],0.1);
     await pointTo(state.prize,motion);
     if(state.day!==Dodovard.clock().today) {checked=false;wheelEl('wheelStatus').textContent='A new day has started. Tap for today’s spin.';return;}
     acceptDailyState(state);announceChange();
     wheelCopy(state.prize);wheelEl('wheelStatus').textContent='';
-    if(state.fresh && !['luck','again'].includes(state.prize)) celebrate();
+    if(state.fresh && !['luck','again'].includes(state.prize)) {celebrate();playWheelNotes([784,988,1175,1568],0.16);}
     resultTimer=setTimeout(closeWheel,4200);
   } catch(error) {
     checked=false;wheelEl('wheelStatus').textContent=error.status?error.message:'Couldn’t confirm that spin. Tap to recover today’s result.';
@@ -166,11 +193,12 @@ function renderPromoTotal(delivery) {
     }
     return;
   }
-  const prize=promo.prize, label=DodovardPromo.prizes.find(([key])=>key===prize)[1];
+  const prize=promo.prize, label=DodovardPromo.prizeLabel(prize);
   const q=DodovardPromo.quote(prize,cart,delivery,items);
   benefit.hidden=false;
   const missing=Math.max(0,2-q.burgerCount);
   let explanation=label;
+  if(prize==='turkey') explanation='1 × Grilled Turkey · FREE with your order';
   if(prize==='burger') explanation=q.gift?'1 free Regular Smash Plantain Burger added.':'Add '+missing+' more smash burger'+(missing===1?'':'s')+' to get your free burger.';
   if(prize==='ship') explanation=delivery.id==='pickup'?'Free delivery won. Select delivery to use it.':delivery.quote?'Delivery fee waived. We’ll confirm availability for your address.':'Delivery fee waived.';
   if(['again','luck'].includes(prize)) explanation='No discount this time. Your next spin is tomorrow.';

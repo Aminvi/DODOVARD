@@ -956,7 +956,7 @@
       .hero-copy{min-height:0;max-width:580px;margin:28px 0}
       @media(max-width:700px){.hero{padding:145px 0 60px}.hero h1{font-size:clamp(64px,15vw,90px)}}
     </style>
-<link rel="stylesheet" href="wheel.css?v=welcome-1">
+<link rel="stylesheet" href="wheel.css?v=christmas-1">
 </head>
   <body>
     <header class="nav" id="nav">
@@ -1306,11 +1306,12 @@
       <button type="button" id="wheelClose" aria-label="Close prize wheel">×</button>
       <div id="wheelConfetti" aria-hidden="true"></div>
       <div class="wheel-copy">
-        <p class="wheel-kicker">DODOVARD <span>/</span> DAILY SPIN</p>
+        <p class="wheel-kicker">DODOVARD <span>/</span> CHRISTMAS SPIN</p>
         <h2 id="wheelTitle" aria-live="polite">Congratulations!</h2>
         <p id="wheelIntro">Spin for a prize before you choose your meal.</p>
       </div>
       <div class="wheel-stage" aria-hidden="true">
+        <svg class="santa-hat" viewBox="0 0 90 65" aria-hidden="true"><path fill="#ba2736" d="M9 48 Q22 10 49 7 Q66 3 81 27 Q65 19 58 23 L61 46Z"/><path fill="#fffcf2" stroke="#53332b" d="M7 44 Q33 36 61 40 Q68 42 65 53 Q34 49 9 57 Q3 55 7 44Z"/><circle cx="80" cy="28" r="8" fill="#fffcf2" stroke="#53332b"/></svg>
         <div class="wheel-pointer"></div>
         <div class="wheel-rim"><div class="wheel-disc" id="wheelDisc"></div></div>
         <div class="wheel-hub"><img src="icons/icon-192.png" alt=""></div>
@@ -1318,7 +1319,7 @@
       <div class="wheel-controls">
         <p id="wheelStatus" aria-live="polite" role="status"></p>
         <button id="wheelSpin" type="button">Spin the wheel <span aria-hidden="true">↗</span></button>
-        <small id="wheelRule">One spin a day. Your prize applies at checkout.</small>
+        <label class="wheel-sound"><input type="checkbox" id="wheelSound" checked> Bell sounds</label><small id="wheelRule">One spin a day. Your prize applies at checkout.</small>
       </div>
     </dialog>
 
@@ -1349,7 +1350,7 @@
       </form>
     </dialog>
     <script src="menu.js"></script>
-    <script src="promo-pricing.js"></script>
+    <script src="promo-pricing.js?v=christmas-1"></script>
     <script src="order-config.js?v=schedule-430-1"></script>
     <script>
       function saucePhoto(n) {
@@ -1739,7 +1740,7 @@
       renderItems();
       renderCart();
     </script>
-    <script src="wheel.js?v=welcome-1"></script>
+    <script src="wheel.js?v=christmas-1"></script>
     <script src="checkout.js?v=welcome-1"></script>
   </body>
 </html>

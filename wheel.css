@@ -40,3 +40,8 @@
 #wheelConfetti i {position:absolute;top:-18px;width:7px;height:13px;border-radius:2px;animation:wheel-confetti 1.6s ease-in both}
 @keyframes wheel-confetti {from{transform:translate(0,-10px) rotate(0);opacity:1}to{transform:translate(var(--drift),530px) rotate(var(--twist));opacity:0}}
 @media (prefers-reduced-motion:reduce) {#wheelConfetti {display:none}}
+.santa-hat {position:absolute;z-index:3;left:0;top:-5%;width:25%;transform:rotate(-23deg);pointer-events:none;filter:drop-shadow(0 2px 1px #0004)}
+#promoWheel .wheel-kicker::before {content:"";display:block;width:min(82%,210px);height:15px;margin:0 auto 12px;background:radial-gradient(ellipse 3px 5px at 6px 8px,#d34543 90%,transparent),radial-gradient(ellipse 3px 5px at 22px 8px,#249269 90%,transparent),radial-gradient(ellipse 3px 5px at 38px 8px,#ecaf18 90%,transparent),linear-gradient(transparent 2px,#345646 2px 4px,transparent 4px);background-size:48px 15px}
+.wheel-sound {display:flex;align-items:center;justify-content:center;gap:6px;padding:5px;font-size:12px;color:#4d483c}
+.wheel-sound input {accent-color:#795b00}
+.wheel-label:nth-child(5) {font-size:clamp(8px,2.2vw,10px)}

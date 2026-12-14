@@ -1,6 +1,6 @@
 const {createHash}=require('node:crypto');
 const {productionStore,dates,failure}=require('../lib/promo-store');
-const {verifiedCart,quote,prizes,money,bonus}=require('../promo-pricing');
+const {verifiedCart,quote,prizeLabel,money}=require('../promo-pricing');
 const config=require('../order-config');
 const menu=require('../menu');
 const text=(value,max=512)=>typeof value==='string'?value.trim().slice(0,max):'';
@@ -11,9 +11,9 @@ function buildOrder(data,rows,prize,phone,now,alreadyPlaced) {
   const pending=!pickup && (custom===true || !selected);
   if (!pending && !text(sender)) throw failure(422,'Enter the sender’s name on your transfer.');
   const delivery={id:pickup?'pickup':pending?'L5':selected.id,rate:pickup?0:pending?null:selected.rate,quote:pending};
-  const q=quote(prize,rows,delivery,menu), label=prizes.find(([id])=>id===prize)[1];
+  const q=quote(prize,rows,delivery,menu), label=prizeLabel(prize);
   const lines=rows.map(x=>x.q+' × '+x.n+' — '+money(x.p*x.q));
-  if(q.gift) lines.push('1 × '+bonus+' — FREE (wheel prize)');
+  if(q.gift) lines.push('1 × '+q.giftName+' — FREE (wheel prize)');
   const deliveryFee=pending?(q.waived?'Waived · confirm service availability':'Custom quote required'):money(q.waived?0:delivery.rate);
   const summary=label+(q.savings?' · saved '+money(q.savings):'')+(prize==='burger'&&!q.gift?' · fewer than two smash burgers':'')+(prize==='ship'&&pickup?' · pickup':'');
   const order={Name:text(name,100),Phone:phone,Fulfilment:pickup?'Pickup':'Delivery',Address:pickup?config.pickupNote:text(address),Area:pickup?'Pickup':text(area)||'Unlisted area',Zone:delivery.id,Date:new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Lagos',dateStyle:'full'}).format(new Date(date+'T12:00Z')),

@@ -2,9 +2,13 @@
 const DodovardPromo = (() => {
   const prizes = [
     ['half','50% off'], ['cash','₦2,000 off'], ['ten','10% off'], ['luck','Better luck next time'],
-    ['burger','Buy 2 smash burgers, get 1 free'], ['ship','Free delivery'], ['fifteen','15% off'], ['again','Try again']
+    ['burger','Buy 2 Smash Plantain Burgers Get One Free'], ['ship','Free delivery'], ['fifteen','15% off'], ['turkey','FREE TURKEY']
   ];
   const bonus = 'Regular Smash Plantain Burger';
+  // Preserve the original result for previously issued coupons.
+  function prizeLabel(id) {
+    return id === 'again' ? 'Try again' : prizes.find(([key]) => key === id)?.[1];
+  }
   const money = value => '₦' + value.toLocaleString('en-NG');
   function verifiedCart(lines,menu,pepperPrice) {
     if (!Array.isArray(lines) || !lines.length || lines.length > 200) throw Error('Check your basket.');
@@ -42,17 +46,20 @@ const DodovardPromo = (() => {
   function quote(prize,cart,delivery,menu) {
     const subtotal=cart.reduce((sum,x)=>sum+x.p*x.q,0);
     const burgerCount=cart.reduce((sum,x)=>sum+(x.c==='burgers'?x.q:0),0);
-    const gift=prize==='burger' && burgerCount>=2 ? menu.find(x=>x.n===bonus).p : 0;
+    let giftName = '';
+    if (prize === 'turkey' && cart.length) giftName = 'Grilled Turkey';
+    if (prize === 'burger' && burgerCount >= 2) giftName = bonus;
+    const gift = giftName ? menu.find(item => item.n === giftName).p : 0;
     const percent={half:50,ten:10,fifteen:15}[prize]||0;
     const foodSaving=prize==='cash'?Math.min(2000,subtotal):Math.round(subtotal*percent/100);
     const fee=delivery.rate, waived=prize==='ship' && delivery.id!=='pickup';
     const deliverySaving=waived?(fee||0):0;
     const pending=delivery.quote;
-    return {subtotal, gift, burgerCount, foodSaving, deliverySaving, waived,
+    return {subtotal, giftName, gift, burgerCount, foodSaving, deliverySaving, waived,
       savings:gift+foodSaving+deliverySaving,
       original:pending?null:subtotal+gift+fee, total:pending?null:subtotal-foodSaving+(waived?0:fee),
       foodTotal:subtotal-foodSaving};
   }
-  return {prizes,bonus,money,verifiedCart,quote};
+  return {prizes,prizeLabel,bonus,money,verifiedCart,quote};
 })();
 if(typeof module!=='undefined') module.exports=DodovardPromo;
