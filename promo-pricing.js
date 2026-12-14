@@ -2,7 +2,7 @@
 const DodovardPromo = (() => {
   const prizes = [
     ['half','50% off'], ['cash','₦2,000 off'], ['ten','10% off'], ['luck','Better luck next time'],
-    ['burger','Buy 2 Smash Plantain Burgers Get One Free'], ['ship','Free delivery'], ['fifteen','15% off'], ['turkey','FREE TURKEY']
+    ['burger','Buy 2 smash plantain,get 1 freee'], ['ship','Free delivery'], ['fifteen','15% off'], ['turkey','FREE TURKEY']
   ];
   const bonus = 'Regular Smash Plantain Burger';
   // Preserve the original result for previously issued coupons.

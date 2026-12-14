@@ -1,7 +1,7 @@
 const wheelEl=id=>document.getElementById(id);
 const promoStorage='dodovard.daily-wheel.v2';
 const promoEvent='dodovard.daily-wheel.change';
-const wheelLabels=['50% off','₦2,000\noff','10% off','Better luck\nnext time','Buy 2 smash\nplantain burgers\nget one free','Free\ndelivery','15% off','FREE TURKEY'];
+const wheelLabels=['50% off','₦2,000\noff','10% off','Better luck\nnext time','Buy 2 smash\nplantain,get\n1 freee','Free\ndelivery','15% off','FREE TURKEY'];
 let spinning=false, checking=false, wheelTurns=0, promoConfirmed=false, checked=false;
 const dismissedKey='dodovard.daily-wheel.dismissed';
 let dismissedDay='';
@@ -57,7 +57,7 @@ async function pointTo(prize,animate) {
 }
 function wheelCopy(result) {
   const titles={half:'You won 50% off!',cash:'You won ₦2,000 off!',ten:'You won 10% off!',fifteen:'You won 15% off!',ship:'Free delivery!',burger:'A burger on us!',turkey:'You won free turkey!',luck:'Better luck next time',again:'Try again tomorrow'};
-  const subtitles={turkey:'One portion of Grilled Turkey will be added to your order for free.',burger:'Buy two smash plantain burgers and we’ll add a regular smash plantain burger free.',ship:'Choose delivery at checkout to use your prize.',luck:'There’s no discount on this spin. Come back tomorrow for another spin.',again:'This spin is complete. Your next spin opens tomorrow.'};
+  const subtitles={turkey:'One portion of Grilled Turkey will be added to your order for free.',burger:'Buy 2 smash plantain,get 1 freee',ship:'Choose delivery at checkout to use your prize.',luck:'There’s no discount on this spin. Come back tomorrow for another spin.',again:'This spin is complete. Your next spin opens tomorrow.'};
   wheelEl('wheelTitle').textContent=result?titles[result]:'Congratulations!';
   wheelEl('wheelIntro').textContent=result?(subtitles[result]||'Your discount is ready. You’ll see your savings at checkout.'):'Spin for a prize before you choose your meal.';
   wheelEl('wheelSpin').textContent=result?'Browse the menu →':'Spin the wheel ↗';
